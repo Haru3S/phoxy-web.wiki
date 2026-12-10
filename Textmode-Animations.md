@@ -8,7 +8,8 @@ Paths below are relative to `src/`.
 
 | Surface | Implementation | Rendering and interaction |
 | --- | --- | --- |
-| Index (`/`) | `scripts/indexField.ts`, `indexLandscape.ts`, `indexEnvironment.ts`, `indexAtmosphere.ts` | `textmode.js` field and particles; shared cursor wind also drives bounded movement of separate HTML navigation surfaces |
+| Index (`/`) | `scripts/indexField.ts`, `indexLandscape.ts`, `indexEnvironment.ts`, `indexAtmosphere.ts` | Instanced WebGL2 grass on seeded Perlin terrain, converted through Textmode.js/UrsaFont; shared wind, particles and bounded HTML navigation motion |
+| Foxtrot (`/foxtrot`) | `scripts/foxtrot.ts`, `scripts/foxtrot/` | GPU fractal families and four-dimensional projections, Textmode/UrsaFont conversion, Gaussian raster, persistence, diffusion and bloom; semantic HTML links |
 | Links (`/links`) | `components/links/LinkVisual.astro`, `scripts/linkVisual.ts` | `textmode.js` procedural torus; projected depth cells, light-to-glyph mapping, and smoothed pointer distortion |
 | Support (`/support`) | `components/support/SupportVisual.astro`, `scripts/supportVisual.ts` | `textmode.js` procedural water, fish, and bounded pointer ripples |
 | Contact (`/about`) | `components/contact/ContactVisual.astro`, `scripts/contactVisual.ts` | Native Canvas 2D character streams and procedural pipe animation |
@@ -44,7 +45,32 @@ Keep navigation and form controls in semantic HTML, independently usable when de
 
 The index hides its canvas until a valid frame exists. Unsupported rendering, context loss, and no JavaScript leave a black background with working links. Reduced motion disables its navigation physics and continuous simulation while retaining a genuine static frame where supported. Other effects have their own fallback behavior; do not claim a site-wide black fallback or comprehensive reduced-motion certification.
 
-Audio playback and preferences are separate from decorative rendering. See [Design system](Design-System) for trusted-input activation, authored gains, storage, mute, and the outstanding optional wind asset.
+Audio playback and preferences are separate from decorative rendering. See [Design system](Design-System) for trusted-input activation, authored gains, storage, mute, and the owner-supplied looping wind recording.
+
+## Index grassland pipeline
+
+The homepage uses `grassGeometry.ts` for seeded multi-octave gradient Perlin terrain,
+regional density/height patches and terrain-anchored instance data. `grassScene.ts`
+owns native WebGL2 buffers/programs and three stochastic, overlapping grass detail
+levels. `grassShaders.ts` bends subdivided, tapered blades in world space: stationary
+roots, quadratic tip weighting, directional wind, traveling Perlin gusts, turbulence
+and per-instance stiffness/phase. Geometry is uploaded once, not rebuilt each frame.
+
+A bounded offscreen canvas renders 3D first. `indexField.ts` supplies that canvas to
+Textmode 0.18.0's public `createTexture`/`image` APIs. `landscapeConversion.ts` registers
+a material-shader conversion using local contrast and edge orientation plus luminance,
+with the package's bundled UrsaFont and glyph atlas. Conversion stays on the GPU API
+path without JavaScript pixel readback. The installed version uses four MRT outputs,
+including state payload; requalify that contract before upgrading Textmode. Standard
+brightness conversion remains a fallback if the custom shader is unavailable.
+
+The existing cursor wind, particles, navigation springs, audio disclosure, page
+transitions and native focus/touch controls remain. `setGustStrength` exposes a bounded
+continuous scalar for future audio-envelope modulation; no analyser or direct
+per-blade audio deformation is implemented. Reduced motion renders a static scene;
+hidden pages pause. Context loss, setup timeout and page exit dispose both stages,
+textures and listeners, leaving the functional black-background HTML fallback.
+See [the implementation reference](https://github.com/Haru3S/phoxy-web/blob/main/docs/index-grassland.md) for budgets and qualification.
 
 ## Validation
 
@@ -53,3 +79,11 @@ Run the repository checks in [Testing and validation](Testing-and-Validation). `
 These suites do not provide equivalent isolated lifecycle coverage for every character renderer. Browser checks should cover resize, motion preferences, pointer/touch eligibility, hidden-page behavior, restoration, and failure handling for the effect being changed. Synthetic tests do not establish appearance, accessibility certification, audible balance, or device performance.
 
 Related: [Architecture](Architecture), [Components](Components), [Design system](Design-System).
+
+## Foxtrot mathematical display
+
+Foxtrot owns three bounded WebGL2 contexts: scalar mathematical sampling, the installed Textmode 0.18 converter, and native CRT optical passes. There are no new dependencies. Mandelbrot, cubic Multibrot and Julia scenes use smooth escape potential and curated exponential zoom. Clifford tori and Hopf fibers are parameterized on S3, transformed in four dimensions, stereographically projected and depth-tested; they are not Calabi–Yau visualizations. See [the rendering reference](https://github.com/Haru3S/phoxy-web/blob/main/docs/foxtrot.md) for equations, budgets and limitations.
+
+The display crossfades resident scenes on unequal schedules. Precision bounds and occasional 16x12 complexity sampling can end a fractal exploration early. GPU diffusion behind the HTML precedes Gaussian raster and time-based phosphor decay. Two bloom scales surround luminous glyph cores; DOM typography/rules reproduce equivalent glow and smooth raster luminance while remaining accessible HTML.
+
+Pause is a native button, saved for the tab under `phoxy.foxtrot.paused`. Reduced motion renders a static scene and disables resume until the preference changes. Hidden pages stop drawing; page exit releases resources; context restoration rebuilds the pipeline. A build-time static Clifford projection and working links remain if JavaScript/WebGL fails. Rendering is capped at 24 frames/second, with conservative downward quality adaptation and bounded buffers. Browser checks do not certify physical devices or accurate CRT photometry.

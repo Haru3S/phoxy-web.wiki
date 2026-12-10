@@ -24,4 +24,4 @@ Statements about behavior come from source inspection and local checks. They do 
 
 The staged source lives in `docs/Wiki/`, following the repository's existing lowercase `docs/` convention. Copy the Markdown pages together to a GitHub Wiki to retain navigation. Extensionless links target Wiki page names; repository file links target GitHub, so they survive publication. Local completion reports belong in ignored `docs/reports/` and are not Wiki pages.
 
-Fox Space is a planned community forum represented only by a static `/fs` placeholder; no forum backend or account system is implemented.
+Foxtrot is the replacement community on hosted Stoat. Its public `/foxtrot` entrance provides live amber mathematical ASCII artwork and an external Join link. `/fs` permanently redirects there. Fox Space's retired Discourse implementation and history remain on `feature/fox-space`, outside production; there is no Stoat fork or self-hosted community infrastructure. See [Textmode and character animations](Textmode-Animations).
